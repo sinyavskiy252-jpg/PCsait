@@ -13,10 +13,10 @@ export default defineConfig({
         assetFileNames: (assetInfo) => {
           const name = assetInfo.name ?? "file";
           if (name.endsWith(".css")) return "assets/css/[name][extname]";
-          if (/\.(png|jpe?g|gif|svg|webp|avif|ico)$/i.test(name)) {
+          if (/\\.(png|jpe?g|gif|svg|webp|avif|ico)$/i.test(name)) {
             return "assets/images/[name][extname]";
           }
-          if (/\.(woff2?|ttf|otf)$/i.test(name)) {
+          if (/\\.(woff2?|ttf|otf)$/i.test(name)) {
             return "assets/fonts/[name][extname]";
           }
           return "assets/files/[name][extname]";

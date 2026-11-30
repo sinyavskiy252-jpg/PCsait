@@ -1,8 +1,32 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
     match /users/{userId}/builds/{buildId} {
-      allow read, create, update, delete: if request.auth != null && request.auth.uid == userId;
+      allow read, delete: if isOwner(userId);
+
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasOnly([
+          'partIds', 'partNames', 'total', 'createdAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'partIds', 'partNames', 'total', 'createdAt'
+        ])
+        && request.resource.data.partIds is list
+        && request.resource.data.partNames is list
+        && request.resource.data.partIds.size() >= 1
+        && request.resource.data.partIds.size() <= 20
+        && request.resource.data.partNames.size() <= 20
+        && request.resource.data.partIds.size() == request.resource.data.partNames.size()
+        && request.resource.data.total is number
+        && request.resource.data.total >= 0
+        && request.resource.data.total <= 100000000
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if false;
     }
   }
 }
